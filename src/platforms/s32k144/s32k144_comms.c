@@ -86,7 +86,7 @@ static void update_frame(void) {
   *DMA_TCD_DADDR(1) = (uint32_t)rxqe;
 }
 
-// Configure SPI1 to be a master at 12 Mhz.
+// Configure SPI0 to be a master at 10 Mhz.
 // We send/receive SPI "frames" of 260 bytes (32 bit control + 256 byte data). 
 // CS is kept active low during the frame, and set high between frames.
 // Expects SPLLDIV2 (40 MHz) to be used as peripheral clock.
@@ -109,7 +109,7 @@ void configure_spi(void) {
   *DMA_TCD_SLAST(0) = 0;
   *DMA_TCD_DLASTSGA(0) = 0;
 
-  *DMA_TCD_DADDR(0) = (uint32_t)LPSPI_TDR(1);
+  *DMA_TCD_DADDR(0) = (uint32_t)LPSPI_TDR(0);
   *DMA_TCD_DOFF(0) = 0;
   *DMA_TCD_CITER_ELINKNO(0) = (256 + 4) / 4;
   *DMA_TCD_BITER_ELINKNO(0) = (256 + 4) / 4;
@@ -117,10 +117,10 @@ void configure_spi(void) {
   *DMA_TCD_CSR(0) = (1u << 3);  // DREQ
 
   *DMAMUX_CHCFG(0) = DMAMUX_CHCFG_ENBL |
-                    DMAMUX_CHCFG_SOURCE(17); // LPSPI1 TX
+                    DMAMUX_CHCFG_SOURCE(15); // LPSPI0 TX
 
 
-  *DMA_TCD_SADDR(1) = (uint32_t)LPSPI_RDR(1);
+  *DMA_TCD_SADDR(1) = (uint32_t)LPSPI_RDR(0);
   *DMA_TCD_SOFF(1) = 0;
   *DMA_TCD_ATTR(1) = DMA_TCD_ATTR_SSIZE(2) | // 32 bit source
                      DMA_TCD_ATTR_DSIZE(2);  // 32 bit dest
@@ -140,18 +140,20 @@ void configure_spi(void) {
                     (1u << 3);  // DREQ
 
   *DMAMUX_CHCFG(1) = DMAMUX_CHCFG_ENBL |
-                    DMAMUX_CHCFG_SOURCE(16); // LPSPI1 RX
+                    DMAMUX_CHCFG_SOURCE(14); // LPSPI0 RX
 
   *NVIC_ISER((1/32)) = (1 << (1 & 0x1F)); // Enable NVIC 0 interrupt (DMA Ch0)
 
-  *LPSPI_CFGR1(1) = 1; // MASTER MODE
-  *LPSPI_CR(1) = 1; // MEN
-  *LPSPI_DER(1) = 3; // TDDE and RDDE
-  *LPSPI_TCR(1) = (1u << 30) | // CPHA
+  *LPSPI_CFGR1(0) = 1 | // MASTER MODE
+                    (1u << 1); // SAMPLE
+  *LPSPI_CR(0) = 1; // MEN
+  *LPSPI_DER(0) = 3; // TDDE and RDDE
+  *LPSPI_TCR(0) = (1u << 30) | // CPHA
                   (1u << 27) | // 10 MHz
                   (1u << 22) | // Byte swap
+                  (1u << 24) | // PCS1
                   (2079 << 0); // Frame size is 2080 bits (256 + 4 bytes)
-  *LPSPI_CCR(1) = LPSPI_CCR_DBT(255) | LPSPI_CCR_PCSSCK(16) | LPSPI_CCR_SCKPCS(16);
+  *LPSPI_CCR(0) = LPSPI_CCR_DBT(255) | LPSPI_CCR_PCSSCK(16) | LPSPI_CCR_SCKPCS(16);
 
   *DMA_ERQ = 3;
 }

@@ -44,10 +44,10 @@ const struct s32k1xx_cfg s32k1xx_cfg = {
     [0] = {
       { PORT_D, 15, .alt = 2 },
       { PORT_D, 16, .alt = 2 },
-      { PORT_C, 2, .alt = 2 },
-      { PORT_C, 3, .alt = 2 },
-      { PORT_B, 4, .alt = 2 },
-      { PORT_B, 5, .alt = 2 },
+      { .port = PORT_DISABLED },
+      { .port = PORT_DISABLED },
+      { .port = PORT_DISABLED },
+      { .port = PORT_DISABLED },
       { PORT_E, 8, .alt = 2 },
       { PORT_E, 9, .alt = 2 },
     },
@@ -62,12 +62,12 @@ const struct s32k1xx_cfg s32k1xx_cfg = {
       { PORT_C, 1, .alt = 2 },
     },
     [2] = {
-      { PORT_C, 5, .alt = 2 },
-      { .port = PORT_DISABLED },
+      { PORT_D, 0, .alt = 2 },
+      { PORT_D, 1, .alt = 2 },
       { .port = PORT_DISABLED },
       { PORT_D, 5, .alt = 2 },
-      { PORT_E, 10, .alt = 4 },
-      { PORT_E, 11, .alt = 4 },
+      { PORT_E, 10, .alt = 2 },
+      { PORT_E, 11, .alt = 2 },
       { .port = PORT_DISABLED },
       { .port = PORT_DISABLED },
     },
@@ -121,11 +121,13 @@ static void enable_peripheral_clocks(void) {
 //  *PCC_ENET = PCC_CGC;
   *PCC_CRC = PCC_CGC;
 
-  *PCC_LPSPI1 = PCC_CGC | PCC_PCS(6); // SPLLDIV2 (40 MHz) for SPI1
-//  *PCC_LPSPI1 = PCC_CGC | PCC_PCS(3);   // FIRCDIV2 (24 MHz) for SPI1
+//  *PCC_LPSPI0 = PCC_CGC | PCC_PCS(6); // SPLLDIV2 (40 MHz) for SPI0
+  *PCC_LPSPI0 = PCC_CGC | PCC_PCS(3); // FIRCDIV2 (24 MHz) for SPI0
 }
 
 static void configure_pins(void) {
+  
+  /* First configure the statically assigned pins */
 
   // Set C16 and C17 to FlexCAN2
 //  *PORTC_PCRn(16) |= PORT_PCRn_MUX(3);
@@ -139,48 +141,19 @@ static void configure_pins(void) {
   // Configure PTE3 as LPUART2 RTS
   *PORTE_PCRn(3) |= PORT_PCRn_MUX(3);
 
+  /* We use SPI0 for the communications interface. We use the 20 ma pins so that we can achieve 20 MHz in master
+   * loopback mode */
+  *PORTB_PCRn(4) |= PORT_PCRn_MUX(3) | PORT_PCRn_DSE; // MOSI
+  *PORTB_PCRn(5) |= PORT_PCRn_MUX(3) | PORT_PCRn_DSE; // CS
+  *PORTE_PCRn(0) |= PORT_PCRn_MUX(2) | PORT_PCRn_DSE; // SCK
+  *PORTE_PCRn(1) |= PORT_PCRn_MUX(2); // MISO
+
+#if OLD_SPI
   *PORTD_PCRn(0) |= PORT_PCRn_MUX(3) | PORT_PCRn_DSE;  // SCK
   *PORTD_PCRn(1) |= PORT_PCRn_MUX(3) | PORT_PCRn_DSE;  // MOSI
   *PORTE_PCRn(0) |= PORT_PCRn_MUX(5);  // MISO
   *PORTE_PCRn(1) |= PORT_PCRn_MUX(5) | PORT_PCRn_DSE;  // CS
-
-#if 0
-  // FTM0 pins
-  *PORTD_PCRn(15) |= PORT_PCRn_MUX(2);  // PTD15
-  *PORTD_PCRn(16) |= PORT_PCRn_MUX(2);  // PTD16
-  *PORTC_PCRn(2)  |= PORT_PCRn_MUX(2);  // PTC2
-  *PORTC_PCRn(3)  |= PORT_PCRn_MUX(2);  // PTC3
-  *PORTB_PCRn(4)  |= PORT_PCRn_MUX(2);  // PTB4
-  *PORTB_PCRn(5)  |= PORT_PCRn_MUX(2);  // PTB5
-  *PORTE_PCRn(8)  |= PORT_PCRn_MUX(2);  // PTE8
-  *PORTE_PCRn(9)  |= PORT_PCRn_MUX(2);  // PTE9
-
-  // FTM1 pins
-  *PORTB_PCRn(2)   |= PORT_PCRn_MUX(2);  // PTB2
-  *PORTB_PCRn(3)   |= PORT_PCRn_MUX(2);  // PTB3
-  *PORTC_PCRn(14)  |= PORT_PCRn_MUX(2);  // PTC14
-  *PORTC_PCRn(15)  |= PORT_PCRn_MUX(2);  // PTC15
-  *PORTA_PCRn(10)  |= PORT_PCRn_MUX(2);  // PTA10
-  *PORTA_PCRn(11)  |= PORT_PCRn_MUX(2);  // PTA11
-  *PORTC_PCRn(0)   |= PORT_PCRn_MUX(2);  // PTC0
-  *PORTC_PCRn(1)   |= PORT_PCRn_MUX(2);  // PTC1
-
-  // FTM2
-  *PORTC_PCRn(5)  |= PORT_PCRn_MUX(2);  // CH0 - PTC5
-  *PORTD_PCRn(5)  |= PORT_PCRn_MUX(2);  // CH3 - PTD5
-  *PORTE_PCRn(10) |= PORT_PCRn_MUX(4);  // CH4 - PTE10
-  *PORTE_PCRn(11) |= PORT_PCRn_MUX(4);  // CH5 - PTE11
-
-  // FTM3 pins
-  *PORTA_PCRn(2) |= PORT_PCRn_MUX(2);  // PTA2
-  *PORTA_PCRn(3) |= PORT_PCRn_MUX(2);  // PTA3
-  *PORTC_PCRn(6) |= PORT_PCRn_MUX(4);  // PTC6
-  *PORTC_PCRn(7) |= PORT_PCRn_MUX(4);  // PTC7
-  *PORTD_PCRn(2) |= PORT_PCRn_MUX(2);  // PTD2
-  *PORTD_PCRn(3) |= PORT_PCRn_MUX(2);  // PTD3
-  *PORTE_PCRn(2) |= PORT_PCRn_MUX(4);  // PTE2
-  *PORTE_PCRn(6) |= PORT_PCRn_MUX(4);  // PTE6
-#endif                                       //
+#endif
 
   for (int f = 0; f < 3; f++) {
     for (int p = 0; p < 8; p++) {
@@ -197,41 +170,6 @@ static void configure_pins(void) {
     }
   }
 
-
-  // Set RTS low
-  *GPIOE_PDDR |= (1u << 3);
-  *GPIOE_PCOR = (1u << 3);
-
-  // E0 E1 debug/timing pins
-//  *PORTE_PCRn(0) |= PORT_PCRn_MUX(1);
-//  *PORTE_PCRn(1) |= PORT_PCRn_MUX(1);
-//  *GPIOE_PDDR |= (1u << 0) | (1u << 1);
-
-#if 0
-  // EMAC pins
-  // PTC2 - TXD0
-  *PORTC_PCRn(2) |= PORT_PCRn_MUX(5) | PORT_PCRn_DSE;
-  // PTD7 - TXD1
-  *PORTD_PCRn(7) |= PORT_PCRn_MUX(5) | PORT_PCRn_DSE;
-  // PTE8 - MDC
-  *PORTE_PCRn(8) |= PORT_PCRn_MUX(5);
-  // PTD12 - TXEN
-  *PORTD_PCRn(12) |= PORT_PCRn_MUX(5) | PORT_PCRn_DSE;
-  // PTD11 - TXCLK
-  *PORTD_PCRn(11) |= PORT_PCRn_MUX(5);
-  // PTC17 - CRS_DV
-  *PORTC_PCRn(17) |= PORT_PCRn_MUX(5);
-  // PTC1 - RXD-1
-  *PORTC_PCRn(1) |= PORT_PCRn_MUX(5);
-  // PTC0 - RXD1
-  *PORTC_PCRn(0) |= PORT_PCRn_MUX(4);
-  // PTB4 - MDIO
-  *PORTB_PCRn(4) |= PORT_PCRn_MUX(5);
-  // PTC3 - PHY_RST as output gpio
-  *PORTC_PCRn(3) |= PORT_PCRn_MUX(1);
-  *GPIOC_PDDR |= (1u << 3);
-  *GPIOC_PSOR = (1u << 3);
-#endif
 }
 
 static void configure_system_clocks(void) {
