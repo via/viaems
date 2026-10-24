@@ -1,5 +1,6 @@
 #ifndef _PLATFORM_H
 #define _PLATFORM_H
+#include "console.pb.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -59,7 +60,8 @@ size_t platform_read(uint8_t *buffer, size_t max);
 size_t platform_write(const uint8_t *buffer, size_t length);
 #endif
 
-void platform_save_config(void);
+struct viaems_console_Configuration;
+bool platform_save_config(const struct viaems_console_Configuration *);
 
 void platform_reset_into_bootloader(void);
 

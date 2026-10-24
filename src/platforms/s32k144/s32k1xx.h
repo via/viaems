@@ -584,8 +584,32 @@ static inline uint32_t FTM_BASE(int FTM) {
 
 #define SIM_BASE                 0x40048000u
 #define SIM_CHIPCTL              MEM32(SIM_BASE + 4)
+#define SIM_FCFG1                MEM32(SIM_BASE + 0x4C)
 
 #define SIM_CHIPCTL_ADC_INTERLEAVE_EN(X)  ((uint32_t)(X) << 0)
+
+#define FTFC_BASE                0x40020000u
+#define FTFC_FSTAT               MEM8(FTFC_BASE + 0x0)
+#define FTFC_FCNFG               MEM8(FTFC_BASE + 0x1)
+#define FTFC_FSEC                MEM8(FTFC_BASE + 0x2)
+#define FTFC_FOPT                MEM8(FTFC_BASE + 0x3)
+#define FTFC_FCCOB3              MEM8(FTFC_BASE + 0x4)
+#define FTFC_FCCOB2              MEM8(FTFC_BASE + 0x5)
+#define FTFC_FCCOB1              MEM8(FTFC_BASE + 0x6)
+#define FTFC_FCCOB0              MEM8(FTFC_BASE + 0x7)
+#define FTFC_FCCOB7              MEM8(FTFC_BASE + 0x8)
+#define FTFC_FCCOB6              MEM8(FTFC_BASE + 0x9)
+#define FTFC_FCCOB5              MEM8(FTFC_BASE + 0xA)
+#define FTFC_FCCOB4              MEM8(FTFC_BASE + 0xB)
+#define FTFC_FCCOBB              MEM8(FTFC_BASE + 0xC)
+#define FTFC_FCCOBA              MEM8(FTFC_BASE + 0xD)
+#define FTFC_FCCOB9              MEM8(FTFC_BASE + 0xE)
+#define FTFC_FCCOB8              MEM8(FTFC_BASE + 0xF)
+
+#define FTFC_FSTAT_CCIF          (1u << 7)
+#define FTFC_FSTAT_ACCERR        (1u << 5)
+#define FTFC_FSTAT_FPVIOL        (1u << 4)
+#define FTFC_FSTAT_MGSTAT0       (1u << 0)
 
 #define ENET_BASE                0x40079000u
 #define ENET_EIR                 MEM32(ENET_BASE + 0x4)

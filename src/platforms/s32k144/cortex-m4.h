@@ -93,4 +93,9 @@ static inline void exception_set_priority(uint16_t exc, uint8_t priority) {
   *reg = prio << ((exc & 0x3) * 8);
 }
 
+static inline void system_reset(void) {
+  __asm__("dsb");
+  *SCB_AIRCR = 0x5FA | (1u << 2); // SYSRESETREQ
+}
+
 #endif

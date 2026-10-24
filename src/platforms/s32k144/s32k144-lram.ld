@@ -46,18 +46,11 @@ SECTIONS {
 	.data : {
 		_sdata = .;
 		*(.data*)	/* Read-write initialized data */
+		*(.configdata*)
 		. = ALIGN(4);
 		_edata = .;
 	} >sram_u AT >rom
 	_data_loadaddr = LOADADDR(.data);
-
-	.configdata : {
-		_sconfigdata = .;
-		. = ALIGN(4);
-		*(.configdata*)
-		_econfigdata = .;
-	} >sram_u AT >rom
-	_configdata_loadaddr = LOADADDR(.configdata);
 
 	.bss : {
 		*(.bss*)	/* Read-write zero initialized data */
@@ -79,4 +72,6 @@ SECTIONS {
 PROVIDE(_sram_l_start = ORIGIN(sram_l));
 PROVIDE(_sram_u_end = ORIGIN(sram_u) + LENGTH(sram_u));
 PROVIDE(_stack_end = ORIGIN(sram_u) + LENGTH(sram_u));
+PROVIDE(_stack_size = 4096);
+ASSERT ((_stack_end > (end + _stack_size)), "Error: No room left for the stack");
 

@@ -303,7 +303,9 @@ static void console_process_request(struct console_rx_message *rxmsg, struct con
       break;
                                                  }
     case PB_TAG_viaems_console_Request_flashconfig:
-      platform_save_config();
+      // HACK: re-use our console_message storage for the config
+      config_store_to_console_pbtype(config, &console_message.response.getconfig.config);
+      platform_save_config(&console_message.response.getconfig.config);
       console_message.which_msg = PB_TAG_viaems_console_Message_response;
       console_message.response.which_response = PB_TAG_viaems_console_Response_flashconfig;
       console_message.response.flashconfig.success = true;

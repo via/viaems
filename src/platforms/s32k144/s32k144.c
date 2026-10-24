@@ -1332,7 +1332,6 @@ static void enable_cache(void) {
 
 
 extern uint32_t _data_loadaddr, _sdata, _edata;
-extern uint32_t _configdata_loadaddr, _sconfigdata, _econfigdata;
 extern uint32_t _ebss;
 extern uint32_t _text_loadaddr, _stext, _etext;
 uint32_t max = 0;
@@ -1362,11 +1361,6 @@ int startup(void) {
     *dest = *src;
   }
 
-  // copy configdata
-  for (src = &_configdata_loadaddr, dest = &_sconfigdata; dest < &_econfigdata; src++, dest++) {
-    *dest = *src;
-  }
-
   // clear bss
   while (dest < &_ebss) {
     *dest++ = 0;
@@ -1379,6 +1373,9 @@ int startup(void) {
   mcxe246_hwtest_pinheaders();
 #endif
 
+
+  void flash_init(void);
+//  flash_init();
 
   configure_system_clocks();
   enable_peripheral_clocks();

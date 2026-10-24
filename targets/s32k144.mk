@@ -13,6 +13,7 @@ OBJS+= s32k144.o \
        s32k1xx_crc.o \
        s32k144_startup.o \
        s32k144_comms.o \
+       s32k144_flash.o \
 			 rtt.o \
        mcxe246_hwtest.o
 
