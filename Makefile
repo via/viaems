@@ -17,6 +17,7 @@ OBJS += calculations.o \
 				stream.o \
 				crc.o \
 				benchmark.o \
+				rtt.o \
 				viaems.o
 
 
