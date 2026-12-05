@@ -1,4 +1,4 @@
-PLATFORM?=stm32f4
+PLATFORM?=mcxe31b
 OBJDIR=obj/${PLATFORM}
 BENCH?=0
 
